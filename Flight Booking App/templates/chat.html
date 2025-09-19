@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat - Flask Chat App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: 70vh;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .room-list {
+        height: 100%;
+        overflow-y: auto;
+    }
+    
+    .chat-messages {
+        height: 100%;
+        overflow-y: auto;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+    }
+    
+    .message {
+        margin-bottom: 15px;
+        padding: 10px;
+        border-radius: 5px;
+    }
+    
+    .message-self {
+        background-color: #d1ecf1;
+        margin-left: 20%;
+    }
+    
+    .message-others {
+        background-color: #e2e3e5;
+        margin-right: 20%;
+    }
+    
+    .message-status {
+        text-align: center;
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    
+    .message-username {
+        font-weight: bold;
+    }
+    
+    .message-timestamp {
+        font-size: 0.8em;
+        color: #6c757d;
+    }
+    
+    .active-room {
+        background-color: #0d6efd;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Chat Rooms</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="room-list list-group list-group-flush">
+                    {% for room in rooms %}
+                    <button class="list-group-item list-group-item-action room-btn" data-room="{{ room['name'] }}">
+                        {{ room['name'] }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card chat-container">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" id="current-room">Select a room</h5>
+                <span id="room-users">0 users online</span>
+            </div>
+            <div class="card-body p-0 d-flex flex-column">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="text-center p-5">
+                        <p>Select a room to start chatting</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <form id="message-form" class="d-flex">
+                    <input type="text" class="form-control me-2" id="message-input" placeholder="Type your message..." disabled>
+                    <button type="submit" class="btn btn-primary" disabled>Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Socket.IO connection
+    const socket = io();
+    
+    // DOM elements
+    const roomButtons = document.querySelectorAll('.room-btn');
+    const currentRoomTitle = document.getElementById('current-room');
+    const chatMessages = document.getElementById('chat-messages');
+    const messageForm = document.getElementById('message-form');
+    const messageInput = document.getElementById('message-input');
+    const sendButton = messageForm.querySelector('button');
+    
+    // Variables
+    let currentRoom = null;
+    const username = "{{ username }}";
+    
+    // Join a room
+    function joinRoom(roomName) {
+        // Leave current room if any
+        if (currentRoom) {
+            socket.emit('leave', { room: currentRoom });
+        }
+        
+        // Clear messages
+        chatMessages.innerHTML = '';
+        
+        // Update UI
+        currentRoom = roomName;
+        currentRoomTitle.textContent = roomName;
+        
+        // Enable message input
+        messageInput.disabled = false;
+        sendButton.disabled = false;
+        
+        // Update active room in UI
+        roomButtons.forEach(btn => {
+            if (btn.dataset.room === roomName) {
+                btn.classList.add('active-room');
+            } else {
+                btn.classList.remove('active-room');
+            }
+        });
+        
+        // Join room in Socket.IO
+        socket.emit('join', { room: roomName });
+    }
+    
+    // Add a message to the chat
+    function addMessage(data, isStatus = false) {
+        const messageDiv = document.createElement('div');
+        
+        if (isStatus) {
+            messageDiv.className = 'message message-status';
+            messageDiv.textContent = data.msg;
+        } else {
+            const isSelf = data.username === username;
+            messageDiv.className = `message ${isSelf ? 'message-self' : 'message-others'}`;
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'message-header';
+            
+            const usernameSpan = document.createElement('span');
+            usernameSpan.className = 'message-username';
+            usernameSpan.textContent = data.username;
+            
+            const timestampSpan = document.createElement('span');
+            timestampSpan.className = 'message-timestamp';
+            timestampSpan.textContent = data.timestamp;
+            
+            headerDiv.appendChild(usernameSpan);
+            headerDiv.appendChild(timestampSpan);
+            
+            const messageContent = document.createElement('div');
+            messageContent.textContent = data.message;
+            
+            messageDiv.appendChild(headerDiv);
+            messageDiv.appendChild(messageContent);
+        }
+        
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Event listeners
+    roomButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            joinRoom(button.dataset.room);
+        });
+    });
+    
+    messageForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const message = messageInput.value.trim();
+        if (message && currentRoom) {
+            socket.emit('message', {
+                room: currentRoom,
+                message: message
+            });
+            
+            messageInput.value = '';
+        }
+    });
+    
+    // Socket.IO event handlers
+    socket.on('connect', () => {
+        console.log('Connected to server');
+    });
+    
+    socket.on('disconnect', () => {
+        console.log('Disconnected from server');
+    });
+    
+    socket.on('status', (data) => {
+        addMessage(data, true);
+    });
+    
+    socket.on('message', (data) => {
+        addMessage(data);
+    });
+    
+    socket.on('message_history', (data) => {
+        // Clear existing messages
+        chatMessages.innerHTML = '';
+        
+        // Add history messages
+        data.messages.forEach(msg => {
+            addMessage({
+                username: msg.username,
+                message: msg.message,
+                timestamp: msg.timestamp
+            });
+        });
+    });
+</script>
+{% endblock %}
+

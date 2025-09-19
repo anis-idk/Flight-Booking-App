@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - SkyWay Flight Booking{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Admin Dashboard</h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">Welcome to the admin dashboard. Here you can manage flights and bookings.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Flights</h4>
+                <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addFlightModal">Add Flight</button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Flight #</th>
+                                <th>Airline</th>
+                                <th>Route</th>
+                                <th>Departure</th>
+                                <th>Arrival</th>
+                                <th>Price</th>
+                                <th>Available Seats</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for flight in flights %}
+                            <tr>
+                                <td>{{ flight['flight_number'] }}</td>
+                                <td>{{ flight['airline'] }}</td>
+                                <td>{{ flight['origin'] }} → {{ flight['destination'] }}</td>
+                                <td>
+                                    <div>{{ flight['departure_date'] }}</div>
+                                    <div class="text-muted">{{ flight['departure_time'] }}</div>
+                                </td>
+                                <td>
+                                    <div>{{ flight['arrival_date'] }}</div>
+                                    <div class="text-muted">{{ flight['arrival_time'] }}</div>
+                                </td>
+                                <td>${{ "%.2f"|format(flight['price']) }}</td>
+                                <td>{{ flight['available_seats'] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Bookings</h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Booking Ref</th>
+                                <th>User</th>
+                                <th>Flight</th>
+                                <th>Route</th>
+                                <th>Passengers</th>
+                                <th>Total Price</th>
+                                <th>Booking Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>{{ booking['booking_reference'] }}</td>
+                                <td>{{ booking['username'] }}</td>
+                                <td>{{ booking['flight_number'] }}</td>
+                                <td>{{ booking['origin'] }} → {{ booking['destination'] }}</td>
+                                <td>{{ booking['passenger_count'] }}</td>
+                                <td>${{ "%.2f"|format(booking['total_price']) }}</td>
+                                <td>{{ booking['booking_date'] }}</td>
+                                <td>
+                                    {% if booking['status'] == 'confirmed' %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                    {% elif booking['status'] == 'cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">{{ booking['status'] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('booking_details', booking_reference=booking['booking_reference']) }}" class="btn btn-sm btn-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Flight Modal -->
+<div class="modal fade" id="addFlightModal" tabindex="-1" aria-labelledby="addFlightModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addFlightModalLabel">Add New Flight</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="add-flight-form" method="POST" action="{{ url_for('add_flight') }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="flight_number" class="form-label">Flight Number</label>
+                            <input type="text" class="form-control" id="flight_number" name="flight_number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="airline" class="form-label">Airline</label>
+                            <input type="text" class="form-control" id="airline" name="airline" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="origin" class="form-label">Origin</label>
+                            <input type="text" class="form-control" id="origin" name="origin" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="destination" class="form-label">Destination</label>
+                            <input type="text" class="form-control" id="destination" name="destination" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="departure_date" class="form-label">Departure Date</label>
+                            <input type="date" class="form-control" id="departure_date" name="departure_date" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="departure_time" class="form-label">Departure Time</label>
+                            <input type="time" class="form-control" id="departure_time" name="departure_time" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="arrival_date" class="form-label">Arrival Date</label>
+                            <input type="date" class="form-control" id="arrival_date" name="arrival_date" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="arrival_time" class="form-label">Arrival Time</label>
+                            <input type="time" class="form-control" id="arrival_time" name="arrival_time" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="price" class="form-label">Price ($)</label>
+                            <input type="number" class="form-control" id="price" name="price" min="1" step="0.01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="available_seats" class="form-label">Available Seats</label>
+                            <input type="number" class="form-control" id="available_seats" name="available_seats" min="1" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" form="add-flight-form" class="btn btn-primary">Add Flight</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set minimum date for departure and arrival date inputs to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('departure_date').setAttribute('min', today);
+    document.getElementById('arrival_date').setAttribute('min', today);
+    
+    // Ensure arrival date is not before departure date
+    const departureDate = document.getElementById('departure_date');
+    const arrivalDate = document.getElementById('arrival_date');
+    
+    departureDate.addEventListener('change', function() {
+        arrivalDate.setAttribute('min', this.value);
+        if (arrivalDate.value && arrivalDate.value < this.value) {
+            arrivalDate.value = this.value;
+        }
+    });
+</script>
+{% endblock %}
+

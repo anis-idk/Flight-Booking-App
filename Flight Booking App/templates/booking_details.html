@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Details - SkyWay Flight Booking{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Booking Details</h3>
+        <span class="badge bg-light text-dark">Ref: {{ booking['booking_reference'] }}</span>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>{{ booking['airline'] }}</h5>
+                <p class="text-muted">Flight {{ booking['flight_number'] }}</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h5>
+                    {% if booking['status'] == 'confirmed' %}
+                    <span class="badge bg-success">Confirmed</span>
+                    {% elif booking['status'] == 'cancelled' %}
+                    <span class="badge bg-danger">Cancelled</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ booking['status'] }}</span>
+                    {% endif %}
+                </h5>
+                <p class="text-muted">Booked on {{ booking['booking_date'] }}</p>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row flight-info">
+            <div class="col-5">
+                <div class="text-center">
+                    <h4>{{ booking['origin'] }}</h4>
+                    <p class="mb-0">{{ booking['departure_date'] }}</p>
+                    <p class="text-primary fw-bold">{{ booking['departure_time'] }}</p>
+                </div>
+            </div>
+            <div class="col-2 d-flex align-items-center justify-content-center">
+                <div class="flight-path">
+                    <i class="bi bi-airplane"></i>
+                </div>
+            </div>
+            <div class="col-5">
+                <div class="text-center">
+                    <h4>{{ booking['destination'] }}</h4>
+                    <p class="mb-0">{{ booking['arrival_date'] }}</p>
+                    <p class="text-primary fw-bold">{{ booking['arrival_time'] }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Price Summary</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Passengers:</span>
+                    <span>{{ booking['passenger_count'] }}</span>
+                </div>
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total Price:</span>
+                    <span>${{ "%.2f"|format(booking['total_price']) }}</span>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                {% if booking['status'] == 'confirmed' %}
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                    Cancel Booking
+                </button>  data-bs-target="#cancelModal">
+                    Cancel Booking
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h3 class="mb-0">Passenger Information</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Passport/ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for passenger in passengers %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ passenger['first_name'] }}</td>
+                        <td>{{ passenger['last_name'] }}</td>
+                        <td>{{ passenger['passport_number'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary me-2">Back to My Bookings</a>
+            <a href="#" class="btn btn-primary" onclick="window.print()">Print Booking</a>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Booking Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Cancel Booking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this booking? This action cannot be undone.</p>
+                <p class="text-danger">Booking Reference: {{ booking['booking_reference'] }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <form method="POST" action="{{ url_for('cancel_booking', booking_reference=booking['booking_reference']) }}">
+                    <button type="submit" class="btn btn-danger">Cancel Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Flights - SkyWay Flight Booking{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h3 class="card-title">Search Flights</h3>
+        <form action="{{ url_for('search') }}" method="POST">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="origin" class="form-label">From</label>
+                    <select class="form-select" id="origin" name="origin" required>
+                        <option value="" selected disabled>Select origin</option>
+                        {% for city in cities %}
+                        <option value="{{ city }}" {% if origin == city %}selected{% endif %}>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="destination" class="form-label">To</label>
+                    <select class="form-select" id="destination" name="destination" required>
+                        <option value="" selected disabled>Select destination</option>
+                        {% for city in cities %}
+                        <option value="{{ city }}" {% if destination == city %}selected{% endif %}>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="departure_date" class="form-label">Departure Date</label>
+                    <input type="date" class="form-control" id="departure_date" name="departure_date" required value="{{ departure_date }}">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if search_performed %}
+    {% if flights %}
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Available Flights</h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Flight</th>
+                            <th>Airline</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Duration</th>
+                            <th>Price</th>
+                            <th>Seats</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for flight in flights %}
+                        <tr>
+                            <td>{{ flight['flight_number'] }}</td>
+                            <td>{{ flight['airline'] }}</td>
+                            <td>
+                                <div>{{ flight['departure_date'] }}</div>
+                                <div class="text-muted">{{ flight['departure_time'] }}</div>
+                            </td>
+                            <td>
+                                <div>{{ flight['arrival_date'] }}</div>
+                                <div class="text-muted">{{ flight['arrival_time'] }}</div>
+                            </td>
+                            <td>
+                                {% set dep_time = flight['departure_time'].split(':') %}
+                                {% set arr_time = flight['arrival_time'].split(':') %}
+                                {% set dep_date = flight['departure_date'].split('-') %}
+                                {% set arr_date = flight['arrival_date'].split('-') %}
+                                
+                                {% set dep_datetime = dep_date[0] + '-' + dep_date[1] + '-' + dep_date[2] + ' ' + dep_time[0] + ':' + dep_time[1] %}
+                                {% set arr_datetime = arr_date[0] + '-' + arr_date[1] + '-' + arr_date[2] + ' ' + arr_time[0] + ':' + arr_time[1] %}
+                                
+                                <!-- Simple duration calculation (just for display) -->
+                                {% if flight['departure_date'] == flight['arrival_date'] %}
+                                    {% set dep_mins = dep_time[0]|int * 60 + dep_time[1]|int %}
+                                    {% set arr_mins = arr_time[0]|int * 60 + arr_time[1]|int %}
+                                    {% set duration_mins = arr_mins - dep_mins %}
+                                    {% if duration_mins < 0 %}
+                                        {% set duration_mins = duration_mins + 1440 %}
+                                    {% endif %}
+                                    {% set duration_hours = (duration_mins / 60)|int %}
+                                    {% set duration_mins = duration_mins % 60 %}
+                                    {{ duration_hours }}h {{ duration_mins }}m
+                                {% else %}
+                                    <!-- Multi-day flight, show approximate -->
+                                    ~24h+
+                                {% endif %}
+                            </td>
+                            <td>${{ "%.2f"|format(flight['price']) }}</td>
+                            <td>{{ flight['available_seats'] }}</td>
+                            <td>
+                                <a href="{{ url_for('booking', flight_id=flight['id']) }}" class="btn btn-sm btn-primary">Book</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <h4 class="alert-heading">No Flights Found</h4>
+        <p>Sorry, we couldn't find any flights matching your search criteria. Please try different dates or destinations.</p>
+    </div>
+    {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set minimum date for departure date input to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('departure_date').setAttribute('min', today);
+    
+    // Prevent selecting same city for origin and destination
+    const originSelect = document.getElementById('origin');
+    const destinationSelect = document.getElementById('destination');
+    
+    originSelect.addEventListener('change', function() {
+        const selectedOrigin = this.value;
+        
+        Array.from(destinationSelect.options).forEach(option => {
+            if (option.value === selectedOrigin) {
+                option.disabled = true;
+            } else if (option.value !== "") {
+                option.disabled = false;
+            }
+        });
+    });
+    
+    destinationSelect.addEventListener('change', function() {
+        const selectedDestination = this.value;
+        
+        Array.from(originSelect.options).forEach(option => {
+            if (option.value === selectedDestination) {
+                option.disabled = true;
+            } else if (option.value !== "") {
+                option.disabled = false;
+            }
+        });
+    });
+</script>
+{% endblock %}
+

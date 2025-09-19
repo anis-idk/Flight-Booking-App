@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}SkyWay - Book Your Flight{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1 class="display-4 fw-bold">Fly with Confidence</h1>
+            <p class="lead">Book your next adventure with SkyWay - your trusted flight booking partner.</p>
+            <p>Discover amazing destinations around the world with our easy-to-use booking platform.</p>
+            <div class="mt-4">
+                <a href="{{ url_for('search') }}" class="btn btn-primary btn-lg me-2">Search Flights</a>
+                {% if 'username' not in session %}
+                <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <img src="{{ url_for('static', filename='img/airplane.png') }}" alt="Airplane in flight">
+        </div>
+    </div>
+</div>
+
+<div class="card mt-5 search-card">
+    <div class="card-body">
+        <h3 class="card-title text-center mb-4">Find Your Flight</h3>
+        <form action="{{ url_for('search') }}" method="POST">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="origin" class="form-label">From</label>
+                    <select class="form-select" id="origin" name="origin" required>
+                        <option value="" selected disabled>Select origin</option>
+                        {% for city in cities %}
+                        <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="destination" class="form-label">To</label>
+                    <select class="form-select" id="destination" name="destination" required>
+                        <option value="" selected disabled>Select destination</option>
+                        {% for city in cities %}
+                        <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="departure_date" class="form-label">Departure Date</label>
+                    <input type="date" class="form-control" id="departure_date" name="departure_date" required min="{{ now }}">
+                </div>
+                <div class="col-12 text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-5">Search Flights</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mt-5 features-section">
+    <div class="col-12 text-center mb-4">
+        <h2>Why Choose SkyWay?</h2>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card">
+            <div class="card-body text-center">
+                <div class="feature-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3>Easy Search</h3>
+                <p>Find the perfect flight with our simple and intuitive search tool.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card">
+            <div class="card-body text-center">
+                <div class="feature-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3>Secure Booking</h3>
+                <p>Book with confidence knowing your information is protected.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card">
+            <div class="card-body text-center">
+                <div class="feature-icon">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <h3>Best Prices</h3>
+                <p>Get the best deals on flights to destinations worldwide.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5 destinations-section">
+    <div class="col-12 text-center mb-4">
+        <h2>Popular Destinations</h2>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card destination-card">
+            <img src="{{ url_for('static', filename='img/new-york.jpg') }}" class="card-img-top" alt="New York">
+            <div class="card-body">
+                <h5 class="card-title">New York</h5>
+                <p class="card-text">Experience the vibrant culture and iconic skyline of the Big Apple.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card destination-card">
+            <img src="{{ url_for('static', filename='img/paris.jpg') }}" class="card-img-top" alt="Paris">
+            <div class="card-body">
+                <h5 class="card-title">Paris</h5>
+                <p class="card-text">Discover the romance and beauty of the City of Light.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card destination-card">
+            <img src="{{ url_for('static', filename='img/tokyo.jpg') }}" class="card-img-top" alt="Tokyo">
+            <div class="card-body">
+                <h5 class="card-title">Tokyo</h5>
+                <p class="card-text">Immerse yourself in the fascinating blend of tradition and innovation.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card destination-card">
+            <img src="{{ url_for('static', filename='img/sydney.jpg') }}" class="card-img-top" alt="Sydney">
+            <div class="card-body">
+                <h5 class="card-title">Sydney</h5>
+                <p class="card-text">Enjoy the stunning beaches and iconic landmarks of Australia's gem.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set minimum date for departure date input to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('departure_date').setAttribute('min', today);
+    
+    // Prevent selecting same city for origin and destination
+    const originSelect = document.getElementById('origin');
+    const destinationSelect = document.getElementById('destination');
+    
+    originSelect.addEventListener('change', function() {
+        const selectedOrigin = this.value;
+        
+        Array.from(destinationSelect.options).forEach(option => {
+            if (option.value === selectedOrigin) {
+                option.disabled = true;
+            } else if (option.value !== "") {
+                option.disabled = false;
+            }
+        });
+    });
+    
+    destinationSelect.addEventListener('change', function() {
+        const selectedDestination = this.value;
+        
+        Array.from(originSelect.options).forEach(option => {
+            if (option.value === selectedDestination) {
+                option.disabled = true;
+            } else if (option.value !== "") {
+                option.disabled = false;
+            }
+        });
+    });
+</script>
+{% endblock %}
+

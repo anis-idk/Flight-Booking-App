@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}About - SkyWay Flight Booking{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">About SkyWay</h3>
+            </div>
+            <div class="card-body">
+                <h4>Our Mission</h4>
+                <p>SkyWay is dedicated to making air travel accessible, convenient, and enjoyable for everyone. We strive to provide the best flight booking experience with transparent pricing and excellent customer service.</p>
+                
+                <h4 class="mt-4">Our Story</h4>
+                <p>Founded in 2023, SkyWay was created to simplify the flight booking process. We believe that booking a flight should be as enjoyable as the journey itself. Our platform connects travelers with airlines worldwide, offering competitive prices and a seamless booking experience.</p>
+                
+                <h4 class="mt-4">Technologies Used</h4>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header">Backend</div>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Flask (Python web framework)</li>
+                                <li class="list-group-item">SQLite (Database)</li>
+                                <li class="list-group-item">Jinja2 (Templating)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header">Frontend</div>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">HTML5 & CSS3</li>
+                                <li class="list-group-item">JavaScript</li>
+                                <li class="list-group-item">Bootstrap 5</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <h4 class="mt-4">Features</h4>
+                <ul class="list-group mb-4">
+                    <li class="list-group-item">User registration and authentication</li>
+                    <li class="list-group-item">Flight search and filtering</li>
+                    <li class="list-group-item">Secure booking process</li>
+                    <li class="list-group-item">Booking management</li>
+                    <li class="list-group-item">User profiles</li>
+                    <li class="list-group-item">Responsive design for all devices</li>
+                </ul>
+                
+                <h4 class="mt-4">How It Works</h4>
+                <p>SkyWay connects directly with airline databases to provide real-time flight information. When you search for flights, our system queries available options based on your criteria. Once you select a flight, our secure booking system processes your reservation and sends confirmation details to both you and the airline.</p>
+                
+                <h4 class="mt-4">Contact Us</h4>
+                <p>Have questions or feedback? We'd love to hear from you!</p>
+                <p><i class="bi bi-envelope me-2"></i> Email: support@skyway.example.com</p>
+                <p><i class="bi bi-telephone me-2"></i> Phone: +1 (555) 123-4567</p>
+                <p><i class="bi bi-geo-alt me-2"></i> Address: 123 Aviation Way, Flight City, FC 12345</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

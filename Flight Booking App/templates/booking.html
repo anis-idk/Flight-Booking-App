@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Flight - SkyWay Flight Booking{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Flight Details</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>{{ flight['airline'] }}</h5>
+                        <p class="text-muted">Flight {{ flight['flight_number'] }}</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <h5>${{ "%.2f"|format(flight['price']) }} per passenger</h5>
+                        <p class="text-muted">{{ flight['available_seats'] }} seats available</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row flight-info">
+                    <div class="col-5">
+                        <div class="text-center">
+                            <h4>{{ flight['origin'] }}</h4>
+                            <p class="mb-0">{{ flight['departure_date'] }}</p>
+                            <p class="text-primary fw-bold">{{ flight['departure_time'] }}</p>
+                        </div>
+                    </div>
+                    <div class="col-2 d-flex align-items-center justify-content-center">
+                        <div class="flight-path">
+                            <i class="bi bi-airplane"></i>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <div class="text-center">
+                            <h4>{{ flight['destination'] }}</h4>
+                            <p class="mb-0">{{ flight['arrival_date'] }}</p>
+                            <p class="text-primary fw-bold">{{ flight['arrival_time'] }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Passenger Information</h3>
+            </div>
+            <div class="card-body">
+                <form id="booking-form" method="POST" action="{{ url_for('booking', flight_id=flight['id']) }}">
+                    <div class="mb-3">
+                        <label for="passenger_count" class="form-label">Number of Passengers</label>
+                        <select class="form-select" id="passenger_count" name="passenger_count" required>
+                            {% for i in range(1, 6) %}
+                            <option value="{{ i }}">{{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div id="passengers-container">
+                        <div class="passenger-form mb-4" data-index="0">
+                            <h5>Passenger 1</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="first_name_0" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="first_name_0" name="first_name_0" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="last_name_0" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="last_name_0" name="last_name_0" required>
+                                </div>
+                                <div class="col-md-12">
+                                    <label for="passport_0" class="form-label">Passport/ID Number</label>
+                                    <input type="text" class="form-control" id="passport_0" name="passport_0" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">Complete Booking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Price Summary</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Base fare:</span>
+                    <span id="base-fare">${{ "%.2f"|format(flight['price']) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Passengers:</span>
+                    <span id="passenger-count">1</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total:</span>
+                    <span id="total-price">${{ "%.2f"|format(flight['price']) }}</span>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5>Booking Information</h5>
+                    <p class="mb-1"><i class="bi bi-info-circle me-2"></i> Passport/ID is required for all passengers</p>
+                    <p class="mb-1"><i class="bi bi-info-circle me-2"></i> Check-in opens 24 hours before departure</p>
+                    <p class="mb-0"><i class="bi bi-info-circle me-2"></i> Free cancellation up to 48 hours before departure</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const passengerCountSelect = document.getElementById('passenger_count');
+    const passengersContainer = document.getElementById('passengers-container');
+    const baseFare = {{ flight['price'] }};
+    const basePrice = document.getElementById('base-fare');
+    const passengerCountDisplay = document.getElementById('passenger-count');
+    const totalPrice = document.getElementById('total-price');
+    
+    // Update passenger forms when passenger count changes
+    passengerCountSelect.addEventListener('change', function() {
+        const count = parseInt(this.value);
+        updatePassengerForms(count);
+        updatePriceSummary(count);
+    });
+    
+    function updatePassengerForms(count) {
+        // Clear existing forms
+        passengersContainer.innerHTML = '';
+        
+        // Add new forms
+        for (let i = 0; i < count; i++) {
+            const passengerForm = document.createElement('div');
+            passengerForm.className = 'passenger-form mb-4';
+            passengerForm.dataset.index = i;
+            
+            passengerForm.innerHTML = `
+                <h5>Passenger ${i + 1}</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="first_name_${i}" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="first_name_${i}" name="first_name_${i}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="last_name_${i}" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="last_name_${i}" name="last_name_${i}" required>
+                    </div>
+                    <div class="col-md-12">
+                        <label for="passport_${i}" class="form-label">Passport/ID Number</label>
+                        <input type="text" class="form-control" id="passport_${i}" name="passport_${i}" required>
+                    </div>
+                </div>
+            `;
+            
+            passengersContainer.appendChild(passengerForm);
+        }
+    }
+    
+    function updatePriceSummary(count) {
+        passengerCountDisplay.textContent = count;
+        const total = baseFare * count;
+        totalPrice.textContent = '$' + total.toFixed(2);
+    }
+</script>
+{% endblock %}
+
